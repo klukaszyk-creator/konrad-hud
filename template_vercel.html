@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUD biegowy · Konrad</title>
+<meta name="description" content="Forma biegowa, VO2max i prognozy na 5 km, 10 km i półmaraton.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d0c;--panel:#121614;--panel2:#171c19;--line:#222924;--txt:#f2f4f3;--mut:#8d968f;--dim:#5b635d;--lime:#c6f432;--lime-d:#7d9a1f;--or:#ff8a3d;--red:#ff5c5c;--teal:#5ee0c1;--num:'Barlow Condensed',Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 56px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px}
+.brand{font-size:12px;letter-spacing:.16em;color:var(--mut);text-transform:uppercase}
+h1{font-family:var(--num);font-weight:700;font-size:44px;letter-spacing:.01em;margin:4px 0 0;line-height:1}
+h1 span{color:var(--lime)}
+.upd{font-size:12px;color:var(--mut);margin-top:6px}
+.goal{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.goal .days{font-family:var(--num);font-size:40px;font-weight:700;color:var(--lime);line-height:1}
+.goal small{display:block;font-size:12px;color:var(--mut);line-height:1.5}
+.goal b{color:var(--txt);font-weight:600}
+.grid{display:grid;gap:14px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;position:relative}
+.k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.big{font-family:var(--num);font-weight:700;font-size:48px;line-height:1;margin:10px 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big.lime{color:var(--lime)}
+.big small{font-size:18px;color:var(--mut);font-weight:500;margin-left:4px}
+.sub{font-size:12.5px;color:var(--mut);line-height:1.5}
+.sub b{color:var(--txt);font-weight:600}
+.up{color:var(--lime)!important}.down{color:var(--or)!important}.bad{color:var(--red)!important}
+.pill{display:inline-block;white-space:nowrap;font-size:11px;padding:2px 8px;border-radius:20px;background:#1d2a0b;color:var(--lime);letter-spacing:.04em}
+.pill.or{background:#2d1a0c;color:var(--or)}
+.meter{height:6px;background:#1c221e;border-radius:6px;position:relative;margin:10px 0 6px;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--lime);border-radius:6px}
+h2{font-family:var(--num);font-weight:600;font-size:22px;letter-spacing:.03em;margin:0;text-transform:uppercase}
+.h2row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.note{font-size:12.5px;color:var(--mut);margin:2px 0 12px;line-height:1.5;max-width:80ch}
+.sec{margin-bottom:14px}
+.preds{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.pred{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.pred .dist{font-family:var(--num);font-size:20px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.pred .two{display:flex;gap:18px;align-items:flex-end;margin:10px 0 12px;flex-wrap:wrap}
+.pred .two div{min-width:0}
+.pred .t{font-family:var(--num);font-weight:700;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.pred .t.g{color:var(--lime)}
+.pred .t.r{color:var(--txt);font-size:32px}
+.pred .lab{font-size:11px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+.gapbar{position:relative;height:28px;margin-top:6px}
+.gapbar .track{position:absolute;left:0;right:0;top:12px;height:4px;background:#1c221e;border-radius:4px}
+.gapbar .seg{position:absolute;top:12px;height:4px;background:linear-gradient(90deg,var(--lime),var(--lime-d));border-radius:4px}
+.gapbar .dot{position:absolute;top:7px;width:14px;height:14px;border-radius:50%;margin-left:-7px;border:2px solid var(--bg)}
+.gapbar .tick{position:absolute;top:2px;width:2px;height:24px;background:var(--or);margin-left:-1px}
+.two-col{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));margin-bottom:14px}
+.chart{position:relative;width:100%;min-height:230px}
+.chart svg{display:block;overflow:visible}
+.chart text{font-family:Inter,system-ui,sans-serif;font-size:11px;fill:var(--mut)}
+.chart .vl{fill:var(--txt);font-size:11px;font-weight:500}
+.tip{position:absolute;pointer-events:none;background:#1e2521;border:1px solid #2f3a33;border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.5;white-space:nowrap;z-index:5;display:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tip b{color:var(--lime);font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:6px}
+.legend i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:500;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n,th.n{text-align:right}
+td.nm{white-space:normal;max-width:240px}
+.tw{overflow-x:auto}
+.bars .row{display:grid;grid-template-columns:128px 1fr 44px;align-items:center;gap:10px;margin:10px 0;font-size:13px}
+.bars .bg{height:12px;background:#1c221e;border-radius:6px;overflow:hidden}
+.bars .bg i{display:block;height:100%;border-radius:6px}
+.bars .v{text-align:right;font-family:var(--num);font-size:18px;font-weight:600}
+.verdict{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.verdict h3{font-family:var(--num);font-size:18px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;font-weight:600}
+.verdict ul{margin:0;padding-left:18px;line-height:1.6;font-size:14px;color:#d7dcd9}
+.verdict li{margin-bottom:5px}
+footer{font-size:12px;color:var(--dim);margin-top:26px;line-height:1.6}
+@media (max-width:600px){h1{font-size:34px}.big{font-size:40px}.pred .t{font-size:34px}.bars .row{grid-template-columns:100px 1fr 40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">Konrad · HUD biegowy</div>
+      <h1>Forma <span>na żywo</span></h1>
+      <div class="upd" id="upd"></div>
+    </div>
+    <div class="goal" id="goal"></div>
+  </header>
+
+  <section class="grid tiles" id="tiles"></section>
+
+  <section class="card sec">
+    <div class="h2row"><h2>Prognozy</h2><span class="sub" id="vdotline"></span></div>
+    <p class="note">Dwie prognozy na każdy dystans. <b style="color:var(--lime);font-weight:600">Garmin</b> liczy ją z VO2max i treningów. <b style="color:var(--txt);font-weight:600">Z wyników</b> to przeliczenie Twojego najlepszego startu z ostatnich 4 miesięcy (metoda VDOT Danielsa). Różnica między nimi to zapas, który możesz przełożyć na wynik.</p>
+    <div class="grid preds" id="preds"></div>
+  </section>
+
+  <section class="card sec">
+    <div class="h2row"><h2>VO2max</h2><span class="sub" id="vo2line"></span></div>
+    <p class="note">Każdy punkt to przeliczenie Garmina po treningu. Przerwa w linii oznacza okres bez biegania.</p>
+    <div class="chart" id="ch-vo2"></div>
+  </section>
+
+  <section class="grid two-col">
+    <div class="card"><div class="h2row"><h2>Kilometry · miesiące</h2></div><p class="note">Szare słupki to miesiące poniżej 20 km.</p><div class="chart" id="ch-months"></div></div>
+    <div class="card"><div class="h2row"><h2>Kilometry · 16 tygodni</h2></div><p class="note">Tydzień od poniedziałku. Ostatni słupek to bieżący, niepełny tydzień.</p><div class="chart" id="ch-weeks"></div></div>
+  </section>
+
+  <section class="grid two-col">
+    <div class="card"><div class="h2row"><h2>Forma startowa</h2></div>
+      <div class="legend"><span><i style="border-color:var(--or)"></i>VDOT potrzebny na 19:00</span></div>
+      <p class="note">VDOT każdego startu i sprawdzianu, czyli jak mocny był wynik niezależnie od dystansu.</p><div class="chart" id="ch-vdot"></div></div>
+    <div class="card"><div class="h2row"><h2>Efektywność tlenowa</h2></div><p class="note">Metry na minutę na jedno uderzenie serca w spokojnych biegach (tętno 118–135, co najmniej 5 km). Im wyżej, tym taniej biegasz.</p><div class="chart" id="ch-eff"></div></div>
+  </section>
+
+  <section class="grid two-col">
+    <div class="card"><div class="h2row"><h2>Ostatnie treningi</h2></div><div class="tw"><table id="recent"></table></div></div>
+    <div class="card"><div class="h2row"><h2>Obciążenie · 4 tygodnie</h2></div><p class="note" id="balance"></p><div class="bars" id="load"></div>
+      <div class="h2row" style="margin-top:18px"><h2>Rekordy</h2></div><div class="tw"><table id="records"></table></div></div>
+  </section>
+
+  <section class="card sec">
+    <div class="h2row"><h2>Starty i sprawdziany</h2></div>
+    <div class="tw"><table id="efforts"></table></div>
+  </section>
+
+  <section class="card sec">
+    <div class="h2row"><h2>Ocena wytrenowania</h2><span class="sub">grudzień 2026</span></div>
+    <div class="grid verdict" style="margin-top:10px">
+      <div><h3 class="up">Mocne strony</h3><ul>
+        <li>Solidna baza tlenowa: spokojne biegi na niskim tętnie, efektywność wróciła do poziomu z zimy 2025/26.</li>
+        <li>Szybki powrót po przerwie, VO2max odbudowane prawie w całości w cztery miesiące.</li>
+        <li>Od sierpnia regularnie i bez skoków objętości, obciążenie w optymalnym zakresie.</li></ul></div>
+      <div><h3 class="down">Do poprawy</h3><ul>
+        <li>Wyniki startowe odstają od prognozy Garmina. Brakuje wytrzymałości szybkościowej w tempie 5 km.</li>
+        <li>Za mało bodźców beztlenowych (interwały, przebieżki).</li>
+        <li>Przerwy kosztowały kilka punktów VO2max, więc kluczowa jest ciągłość.</li></ul></div>
+      <div><h3>Werdykt</h3><ul>
+        <li>Zaawansowany amator w fazie odbudowy: tlenowo blisko szczytu, szybkościowo jeszcze nie.</li>
+        <li>Cel 19:00 na City Trail jest realny przy regularnych interwałach i równym rozłożeniu sił na starcie.</li></ul></div>
+    </div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+const D = window.HUD_DATA;
+const M = ['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+const pad = n => String(n).padStart(2,'0');
+const mmss = s => { s=Math.round(s); return `${Math.floor(s/60)}:${pad(s%60)}`; };
+const hms = s => { s=Math.round(s); const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60; return h?`${h}:${pad(m)}:${pad(x)}`:`${m}:${pad(x)}`; };
+const nf = (v,d=1) => Number(v).toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const day = s => { const [y,m,d]=s.split('-'); return `${+d} ${M[+m-1]} ${y}`; };
+const dayS = s => { const [,m,d]=s.split('-'); return `${+d} ${M[+m-1]}`; };
+const mon = s => { const [y,m]=s.split('-'); return `${M[+m-1]} ${y.slice(2)}`; };
+const T = s => Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +(s.slice(8,10)||1));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sign = (v,d=1) => (v>0?'+':v<0?'−':'') + nf(Math.abs(v),d);
+const $ = id => document.getElementById(id);
+
+// header
+$('upd').textContent = `Dane z Garmin Connect · aktualizacja ${day(D.updated)}`;
+$('goal').innerHTML = `<div class="days">${D.days_to_goal}</div><small>dni do <b>${esc(D.goal.name)}</b><br>${day(D.goal.date)} · ${D.goal.distance_km} km · cel <b style="color:var(--or)">${mmss(D.goal.target_s)}</b></small>`;
+
+// tiles
+const tiles = [];
+const vn = D.vo2_now, vp = D.vo2_peak, vl = D.vo2_low;
+tiles.push(`<div class="card"><div class="k"><span>VO2max</span><span class="pill">${sign(vn.v-vl.v)}</span></div>
+  <div class="big lime">${nf(vn.v)}</div><div class="sub">Szczyt <b>${nf(vp.v)}</b> (${day(vp.date)}) · brakuje <b>${nf(Math.max(0,vp.v-vn.v))}</b></div></div>`);
+const ratio = D.status.ratio, rp = Math.min(100, ratio/2*100);
+tiles.push(`<div class="card"><div class="k"><span>Status treningowy</span></div>
+  <div class="big up" style="font-size:32px;margin-top:18px;white-space:normal">${esc(D.status.label)}</div>
+  <div class="meter"><i style="width:${rp}%"></i></div><div class="sub">Obciążenie ostre/przewlekłe <b>${nf(ratio)}</b> · ${esc(D.status.acwr)}</div></div>`);
+const wk = D.this_week, wkp = D.avg4 ? Math.min(100, wk/D.avg4*100) : 0;
+tiles.push(`<div class="card"><div class="k"><span>Ten tydzień</span></div>
+  <div class="big">${nf(wk)}<small>km</small></div><div class="meter"><i style="width:${wkp}%"></i></div><div class="sub">Średnia z 4 poprzednich tygodni: <b>${nf(D.avg4)} km</b></div></div>`);
+const ch = D.prev28 ? Math.round((D.km28-D.prev28)/D.prev28*100) : 0;
+tiles.push(`<div class="card"><div class="k"><span>Ostatnie 28 dni</span></div>
+  <div class="big">${nf(D.km28)}<small>km</small></div><div class="sub"><b class="${ch>=0?'up':'down'}">${ch>0?'+':ch<0?'−':''}${Math.abs(ch)}%</b> vs poprzednie 28 dni (${nf(D.prev28)} km)</div></div>`);
+tiles.push(`<div class="card"><div class="k"><span>Rekord 5 km</span><span class="pill or">cel ${mmss(D.goal.target_s)}</span></div>
+  <div class="big">${esc(D.records['5K'])}</div><div class="sub">10 km <b>${esc(D.records['10K'])}</b> · półmaraton <b>${esc(D.records['HM'])}</b></div></div>`);
+if (D.eff_now) tiles.push(`<div class="card"><div class="k"><span>Efektywność tlenowa</span></div>
+  <div class="big">${nf(D.eff_now.eff,2)}</div><div class="sub">m/min na uderzenie · ${mon(D.eff_now.m)}<br>Najlepiej: <b>${nf(D.eff_best.eff,2)}</b> (${mon(D.eff_best.m)})</div></div>`);
+$('tiles').innerHTML = tiles.join('');
+
+// predictions
+$('vdotline').innerHTML = `VDOT <b>${nf(D.vdot)}</b> z ${esc(D.vdot_from.name)} (${dayS(D.vdot_from.date)}) · na 19:00 potrzeba <b style="color:var(--or)">${nf(D.need_vdot)}</b>`;
+$('preds').innerHTML = D.predictions.map(p => {
+  const lo = Math.min(p.garmin, p.results), hi = Math.max(p.garmin, p.results);
+  const goal = p.key === '5K' ? D.goal.target_s : null;
+  const mn = Math.min(lo, goal ?? lo) * 0.97, mx = hi * 1.03;
+  const x = v => ((v - mn) / (mx - mn) * 100).toFixed(1);
+  const gap = p.results - p.garmin;
+  const trend = p.garmin_prev ? ` · zmiana Garmina ${sign((p.garmin - p.garmin_prev), 0)} s` : '';
+  return `<div class="pred"><div class="dist">${p.label}</div>
+    <div class="two"><div><div class="t g">${hms(p.garmin)}</div><div class="lab">Garmin</div></div>
+    <div><div class="t r">${hms(p.results)}</div><div class="lab">Z wyników</div></div></div>
+    <div class="gapbar"><div class="track"></div><div class="seg" style="left:${x(lo)}%;width:${x(hi)-x(lo)}%"></div>
+      ${goal ? `<div class="tick" style="left:${x(goal)}%" title="cel"></div>` : ''}
+      <div class="dot" style="left:${x(p.garmin)}%;background:var(--lime)"></div><div class="dot" style="left:${x(p.results)}%;background:var(--txt)"></div></div>
+    <div class="sub">Zapas do odblokowania: <b>${hms(Math.abs(gap))}</b>${goal ? ` · cel <b style="color:var(--or)">${mmss(goal)}</b>` : ''}${trend}</div></div>`;
+}).join('');
+
+// ---------- charts ----------
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs={}){ const t=el('text',{x,y,...attrs},parent); t.textContent=s; return t; }
+function setup(box, h){
+  box.innerHTML=''; const w=Math.max(280, box.clientWidth);
+  const svg=el('svg',{width:w,height:h,role:'img'},box);
+  const tip=document.createElement('div'); tip.className='tip'; box.appendChild(tip);
+  return {svg,w,h,tip};
+}
+function showTip(box,tip,ev,html){
+  tip.innerHTML=html; tip.style.display='block';
+  const r=box.getBoundingClientRect(); const mx=ev.clientX-r.left, my=ev.clientY-r.top;
+  let x=mx+14; if(x+tip.offsetWidth>box.clientWidth) x=mx-tip.offsetWidth-14; if(x<0)x=0;
+  let y=my-tip.offsetHeight-12; if(y<0) y=my+16;
+  tip.style.left=x+'px'; tip.style.top=y+'px';
+}
+const hideTip = tip => tip.style.display='none';
+function yTicks(min,max,n=4){ n=Math.max(2,Math.round(n)); const step=(max-min)/n; return Array.from({length:n+1},(_,i)=>min+i*step); }
+function niceRange(a,b,step){ return [Math.floor(a/step)*step, Math.ceil(b/step)*step]; }
+
+function lineChart(box, rows, o){
+  const {svg,w,h,tip}=setup(box,o.h||240); svg.setAttribute('aria-label',o.aria);
+  const m={t:18,r:14,b:26,l:o.l||38};
+  const xs=rows.map(o.x), t0=Math.min(...xs)-(o.xpad||0), t1=Math.max(...xs)+(o.xpad||0);
+  const ys=rows.map(o.y).concat((o.refs||[]).map(r=>r.y));
+  const [y0,y1]=o.yr || niceRange(Math.min(...ys), Math.max(...ys), o.ystep||1);
+  const X=v=>m.l+(v-t0)/(t1-t0)*(w-m.l-m.r), Y=v=>h-m.b-(v-y0)/(y1-y0)*(h-m.t-m.b);
+  for(const v of yTicks(y0,y1,o.nt||4)){ el('line',{x1:m.l,x2:w-m.r,y1:Y(v),y2:Y(v),stroke:'#1f2622'},svg); txt(svg,m.l-8,Y(v)+4,o.yf?o.yf(v):nf(v,0),{'text-anchor':'end'}); }
+  // month ticks
+  const span=(t1-t0)/864e5, every=Math.max(1,Math.ceil(span/30/Math.max(2,Math.floor((w-m.l-m.r)/64))));
+  let d=new Date(t0); d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)); let i=0;
+  while(+d<=t1){ if(i%every===0){ txt(svg,X(+d),h-6,`${M[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`,{'text-anchor':'middle'}); el('line',{x1:X(+d),x2:X(+d),y1:h-m.b,y2:h-m.b+4,stroke:'#2a322d'},svg);} d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)); i++; }
+  for(const r of o.refs||[]){ el('line',{x1:m.l,x2:w-m.r,y1:Y(r.y),y2:Y(r.y),stroke:r.c,'stroke-width':1.5,'stroke-dasharray':r.dash?'5 4':''},svg); if(r.label) txt(svg,w-m.r,Y(r.y)-6,r.label,{'text-anchor':'end',fill:r.c}); }
+  // segments
+  const segs=[[]]; rows.forEach((r,i)=>{ if(i&&o.gap&&(o.x(r)-o.x(rows[i-1]))/864e5>o.gap) segs.push([]); segs[segs.length-1].push(r); });
+  if(o.area){ for(const s of segs){ if(s.length<2) continue; el('path',{d:`M${X(o.x(s[0]))},${h-m.b} `+s.map(r=>`L${X(o.x(r))},${Y(o.y(r))}`).join(' ')+` L${X(o.x(s[s.length-1]))},${h-m.b}Z`,fill:'rgba(198,244,50,.08)'},svg);} }
+  for(const s of segs) el('path',{d:s.map((r,i)=>`${i?'L':'M'}${X(o.x(r))},${Y(o.y(r))}`).join(' '),fill:'none',stroke:'var(--lime)','stroke-width':2.2,'stroke-linejoin':'round'},svg);
+  for(const r of rows) el('circle',{cx:X(o.x(r)),cy:Y(o.y(r)),r:o.r||2.6,fill:o.dotc?o.dotc(r):'var(--lime)'},svg);
+  if(o.labels) for(const r of rows) txt(svg,X(o.x(r)),Y(o.y(r))-10,o.labels(r),{'text-anchor':'middle',class:'vl'});
+  const hv=el('circle',{r:6,fill:'none',stroke:'#fff','stroke-width':1.5,style:'display:none'},svg);
+  const hit=el('rect',{x:m.l,y:m.t,width:w-m.l-m.r,height:h-m.t-m.b,fill:'transparent'},svg);
+  hit.addEventListener('pointermove',ev=>{ const px=ev.clientX-svg.getBoundingClientRect().left; const t=t0+(px-m.l)/(w-m.l-m.r)*(t1-t0);
+    let best=rows[0]; for(const r of rows) if(Math.abs(o.x(r)-t)<Math.abs(o.x(best)-t)) best=r;
+    hv.style.display=''; hv.setAttribute('cx',X(o.x(best))); hv.setAttribute('cy',Y(o.y(best))); showTip(box,tip,ev,o.tip(best)); });
+  hit.addEventListener('pointerleave',()=>{hv.style.display='none'; hideTip(tip);});
+}
+
+function barChart(box, rows, o){
+  const {svg,w,h,tip}=setup(box,o.h||240); svg.setAttribute('aria-label',o.aria);
+  const m={t:20,r:6,b:26,l:34};
+  const max=Math.max(...rows.map(o.y),1), y1=Math.ceil(max/(o.ystep||20))*(o.ystep||20);
+  const Y=v=>h-m.b-v/y1*(h-m.t-m.b);
+  const bw=(w-m.l-m.r)/rows.length, pad=Math.min(10,bw*.22);
+  for(const v of yTicks(0,y1)){ el('line',{x1:m.l,x2:w-m.r,y1:Y(v),y2:Y(v),stroke:'#1f2622'},svg); txt(svg,m.l-8,Y(v)+4,nf(v,0),{'text-anchor':'end'}); }
+  const every=Math.ceil(rows.length/Math.max(1,Math.floor((w-m.l-m.r)/(o.lw||46))));
+  rows.forEach((r,i)=>{ const x=m.l+i*bw+pad/2, v=o.y(r);
+    el('rect',{x,y:Y(v),width:bw-pad,height:Math.max(0,Y(0)-Y(v)),rx:3,fill:o.c?o.c(r,i):'var(--lime)'},svg);
+    if(v>0 && bw-pad>=20) txt(svg,x+(bw-pad)/2,Y(v)-6,nf(v,0),{'text-anchor':'middle',class:'vl'});
+    if(i%every===0) txt(svg,x+(bw-pad)/2,h-6,o.label(r),{'text-anchor':'middle'});
+    const hit=el('rect',{x:m.l+i*bw,y:m.t,width:bw,height:h-m.t-m.b,fill:'transparent'},svg);
+    hit.addEventListener('pointermove',ev=>showTip(box,tip,ev,o.tip(r))); hit.addEventListener('pointerleave',()=>hideTip(tip));
+  });
+}
+
+function draw(){
+  const v=D.vo2;
+  $('vo2line').innerHTML=`teraz <b class="up">${nf(D.vo2_now.v)}</b> · szczyt ${nf(D.vo2_peak.v)} · dołek ${nf(D.vo2_low.v)}`;
+  lineChart($('ch-vo2'), v, {x:r=>T(r.date), y:r=>r.v, gap:40, area:true, xpad:4*864e5, h:260, yr:[50,60], nt:5,
+    aria:'VO2max w czasie', tip:r=>`${day(r.date)}<br>VO2max <b>${nf(r.v)}</b>`});
+  barChart($('ch-months'), D.months, {y:r=>r.km, label:r=>mon(r.m), lw:44, ystep:20, c:r=>r.km<20?'#333b36':'var(--lime)',
+    aria:'Kilometry w miesiącach', tip:r=>`${mon(r.m)}<br><b>${nf(r.km)} km</b> · ${r.n} biegów`+(r.n?`<br>najdłuższy ${nf(r.longest)} km · śr. ${mmss(r.pace)}/km`:'')});
+  barChart($('ch-weeks'), D.weeks, {y:r=>r.km, label:r=>dayS(r.w), lw:50, ystep:10, c:(r,i)=>i===D.weeks.length-1?'#7d9a1f':'var(--lime)',
+    aria:'Kilometry w ostatnich 16 tygodniach', tip:r=>`Tydzień od ${dayS(r.w)}<br><b>${nf(r.km)} km</b> · ${r.n} biegów`});
+  lineChart($('ch-vdot'), D.efforts, {x:r=>T(r.date), y:r=>r.vdot, xpad:20*864e5, r:5, ystep:2, nt:5, yr:[42,54], nt:6, labels:r=>nf(r.vdot),
+    refs:[{y:D.need_vdot,c:'var(--or)',dash:true,label:'19:00'}], dotc:r=>'var(--lime)',
+    aria:'VDOT startów w czasie', tip:r=>`${day(r.date)}<br>${esc(r.name)}<br>${nf(r.km,2)} km w ${hms(r.sec)} · VDOT <b>${nf(r.vdot)}</b>`});
+  const eff=D.months.filter(m=>m.eff);
+  lineChart($('ch-eff'), eff, {x:r=>T(r.m), y:r=>r.eff, gap:70, xpad:12*864e5, r:4, l:42, yr:[1.35,1.6], nt:5, yf:v=>nf(v,2), labels:r=>nf(r.eff,2),
+    aria:'Efektywność tlenowa w miesiącach', tip:r=>`${mon(r.m)}<br><b>${nf(r.eff,2)}</b> m/min na uderzenie<br>${r.easy_n} spokojnych biegów`});
+}
+draw();
+let rt; addEventListener('resize',()=>{clearTimeout(rt); rt=setTimeout(draw,150);});
+
+// tables
+$('recent').innerHTML = `<tr><th>Data</th><th>Trening</th><th class="n">km</th><th class="n">Tempo</th><th class="n">HR</th></tr>` +
+  D.recent.map(r=>`<tr><td>${dayS(r.date)}</td><td class="nm">${esc(r.name)}</td><td class="n">${nf(r.km,1)}</td><td class="n">${mmss(r.pace)}</td><td class="n">${r.hr}</td></tr>`).join('');
+$('efforts').innerHTML = `<tr><th>Data</th><th>Bieg</th><th class="n">km</th><th class="n">Czas</th><th class="n">Tempo</th><th class="n">HR</th><th class="n">VDOT</th></tr>` +
+  D.efforts.slice().reverse().map(r=>`<tr><td>${day(r.date)}</td><td class="nm">${esc(r.name)}</td><td class="n">${nf(r.km,2)}</td><td class="n">${hms(r.sec)}</td><td class="n">${mmss(r.pace)}/km</td><td class="n">${r.hr}</td><td class="n" style="color:var(--lime)">${nf(r.vdot)}</td></tr>`).join('');
+$('records').innerHTML = Object.entries(D.records).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n" style="font-family:var(--num);font-size:18px;font-weight:600">${esc(v)}</td></tr>`).join('');
+const S=D.status, lmax=Math.max(S.load_low,S.load_high,S.load_anaer);
+$('balance').textContent = 'Garmin: ' + S.balance;
+$('load').innerHTML = [['Tlenowe niskie',S.load_low,'#5ee0c1'],['Tlenowe wysokie',S.load_high,'var(--lime)'],['Beztlenowe',S.load_anaer,'var(--or)']]
+  .map(([n,v,c])=>`<div class="row"><span>${n}</span><div class="bg"><i style="width:${v/lmax*100}%;background:${c}"></i></div><span class="v">${v}</span></div>`).join('');
+$('foot').innerHTML = `Źródło: Garmin Connect (Forerunner 255), pierwszy zapis ${day(D.totals.first)} · ${D.totals.n} biegów, ${nf(D.totals.km,0)} km łącznie. Prognozy „z wyników” wg formuły VDOT Danielsa z najlepszego startu z ostatnich 120 dni. Efektywność tlenowa = prędkość (m/min) ÷ średnie tętno w spokojnych biegach.`;
+</script>
+</body>
+</html>

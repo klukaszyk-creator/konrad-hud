@@ -1,0 +1,640 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.hud{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.hud h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0;line-height:1.15}
+.hud .lede{margin:var(--cds-gap-sm) 0 0;max-width:72ch;color:var(--color-fg-muted);font-size:var(--cds-font-size-body);line-height:1.5}
+.hud .lede b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.hud .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:var(--cds-gap-md)}
+.hud .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.hud .lbl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);letter-spacing:.04em;text-transform:uppercase}
+.hud .big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin:var(--cds-gap-xs) 0;line-height:1.1;white-space:nowrap}
+.hud .sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.45}
+.hud .sub b{font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.hud .ok{color:var(--color-ok)}.hud .bad{color:var(--color-bad)}.hud .warn{color:var(--color-warn)}
+.hud h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.hud .note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0 var(--cds-gap-sm);line-height:1.45}
+.hud .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-md)}
+.hud .chart{position:relative;min-height:240px}
+.hud .chart.short{min-height:150px}
+.hud .chart svg{display:block;overflow:visible}
+.hud .chart svg text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary);font-family:var(--font-anthropic-sans)}
+.hud .chart .val{fill:var(--color-fg)}
+.hud .hud-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 9px;font-size:var(--cds-font-size-caption);line-height:1.45;white-space:nowrap;z-index:3;font-variant-numeric:tabular-nums}
+.hud .hud-tip div:first-child{font-weight:var(--cds-font-weight-medium)}
+.hud .msg{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);padding:var(--cds-pad-md) 0}
+.hud .tablewrap{overflow-x:auto}
+.hud table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.hud th{text-align:left;font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);padding:6px 10px 6px 0;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.hud td{padding:7px 10px 7px 0;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.hud td.num,.hud th.num{text-align:right}
+.hud .verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--cds-gap-md)}
+.hud .verdict h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.hud .verdict ul{margin:0;padding-left:1.1em;line-height:1.55;font-size:var(--cds-font-size-body)}
+.hud .verdict li{margin-bottom:4px}
+.hud .legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:var(--cds-gap-xs)}
+.hud .sw{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.hud .sw.dash{border-top-style:dashed}
+.hud details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.5}
+.hud details summary{cursor:pointer}
+</style>
+
+<div class="hud">
+  <header id="naglowek">
+    <h1>HUD wytrenowania — bieganie</h1>
+    <p class="lede" data-read lang="pl">VO2max według Garmina: <b data-draw="vo2now" data-source="vo2_sum" data-field="now" data-row="0">—</b>, czyli <b data-draw="fromlow" data-source="vo2_sum" data-field="from_low" data-row="0">—</b> od dołka po letniej przerwie (<span data-draw="lowdate" data-source="vo2_sum" data-field="low_date" data-row="0">—</span>). Do najlepszego wyniku z <span data-draw="peakdate" data-source="vo2_sum" data-field="peak_date" data-row="0">—</span> brakuje <b data-draw="topeak" data-source="vo2_sum" data-field="to_peak" data-row="0">—</b>. W ostatnich 28 dniach przebiegłeś <b data-draw="km28lede" data-source="k28" data-field="km28" data-row="0">—</b> km.</p>
+  </header>
+
+  <section class="tiles" id="kafelki" aria-label="Najważniejsze wskaźniki">
+    <div class="card" id="kafel-vo2">
+      <div class="lbl">VO2max (Garmin)</div>
+      <div class="big dash-skeleton" data-draw="t-vo2" data-source="vo2_sum" data-field="now" data-row="0">—</div>
+      <div class="sub">Szczyt: <b data-draw="t-vo2peak" data-source="vo2_sum" data-field="peak" data-row="0">—</b></div>
+    </div>
+    <div class="card" id="kafel-status">
+      <div class="lbl">Status treningowy</div>
+      <div class="big dash-skeleton" data-draw="t-status" data-source="status" data-field="status" data-row="0">—</div>
+      <div class="sub">Obciążenie ostre / przewlekłe: <b data-draw="t-acwr" data-source="status" data-field="load_ratio" data-row="0">—</b> <span data-draw="t-acwrlbl" data-source="status" data-field="acwr_status" data-row="0">—</span></div>
+    </div>
+    <div class="card" id="kafel-km28">
+      <div class="lbl">Kilometry · ostatnie 28 dni</div>
+      <div class="big dash-skeleton" data-draw="t-km28" data-source="k28" data-field="km28" data-row="0">—</div>
+      <div class="sub"><b data-draw="t-km28chg" data-source="k28" data-field="change_pct" data-row="0">—</b> vs poprzednie 28 dni (<span data-draw="t-km28prev" data-source="k28" data-field="prev28" data-row="0">—</span> km)</div>
+    </div>
+    <div class="card" id="kafel-prognoza">
+      <div class="lbl">Prognoza Garmina · 5 km</div>
+      <div class="big dash-skeleton" data-draw="t-pred5" data-source="pred" data-field="time" data-where="distance=5K">—</div>
+      <div class="sub">10 km: <b data-draw="t-pred10" data-source="pred" data-field="time" data-where="distance=10K">—</b> · półmaraton: <b data-draw="t-predhm" data-source="pred" data-field="time" data-where="distance=half_marathon">—</b></div>
+    </div>
+    <div class="card" id="kafel-rekord5">
+      <div class="lbl">Rekord 5 km (Garmin)</div>
+      <div class="big dash-skeleton" data-draw="t-pr5" data-source="pr" data-field="value" data-where="record=Fastest%205K">—</div>
+      <div class="sub">10 km: <b data-draw="t-pr10" data-source="pr" data-field="value" data-where="record=Fastest%2010K">—</b> · półmaraton: <b data-draw="t-prhm" data-source="pr" data-field="value" data-where="record=Fastest%20Half%20Marathon">—</b></div>
+    </div>
+    <div class="card" id="kafel-suma">
+      <div class="lbl">Od początku zapisu</div>
+      <div class="big dash-skeleton" data-draw="t-total" data-source="totals" data-field="km" data-row="0">—</div>
+      <div class="sub">km w <b data-draw="t-totalruns" data-source="totals" data-field="runs" data-row="0">—</b> biegach od <span data-draw="t-first" data-source="totals" data-field="first" data-row="0">—</span></div>
+    </div>
+  </section>
+
+  <section id="vo2-sekcja">
+    <h2>VO2max od pierwszego zapisu</h2>
+    <p class="note">Każdy punkt to dzień, w którym Garmin przeliczył VO2max po treningu. Przerwy w linii to okresy bez biegania.</p>
+    <div class="chart" data-draw="ch-vo2" data-source="vo2"></div>
+  </section>
+
+  <section class="grid2" id="objetosc">
+    <div>
+      <h2>Kilometry w miesiącu</h2>
+      <p class="note">Od maja do lipca 2026 prawie nie biegałeś. Najwięcej km wypadło w grudniu 2025 i w listopadzie 2026.</p>
+      <div class="chart" data-draw="ch-months" data-source="months"></div>
+    </div>
+    <div>
+      <h2>Kilometry w tygodniu · ostatnie 16 tygodni</h2>
+      <p class="note">Tydzień od poniedziałku do niedzieli. Bieżący tydzień jest jeszcze niepełny.</p>
+      <div class="chart" data-draw="ch-weeks" data-source="weeks"></div>
+    </div>
+  </section>
+
+  <section class="grid2" id="jakosc">
+    <div>
+      <h2>Efektywność tlenowa (spokojne biegi)</h2>
+      <p class="note">Ile metrów na minutę przebiegasz na jedno uderzenie serca w spokojnych biegach (średnie tętno 118–135, co najmniej 5 km). Im wyżej, tym tańszy dla organizmu jest ten sam wysiłek.</p>
+      <div class="chart" data-draw="ch-eff" data-source="months"></div>
+    </div>
+    <div>
+      <h2>Postęp na 5 km</h2>
+      <div class="legend"><span><span class="sw" style="border-color:var(--cds-chart-reference)"></span>cel 19:00</span><span><span class="sw dash" style="border-color:var(--cds-chart-muted)"></span>prognoza Garmina</span></div>
+      <p class="note">Mocne biegi na ok. 5 km (zawody i sprawdziany) przeliczone na czas na równe 5 km.</p>
+      <div class="chart" data-draw="ch-5k" data-source="fivek pred"></div>
+    </div>
+  </section>
+
+  <section class="grid2" id="obciazenie">
+    <div>
+      <h2>Fokus obciążenia · ostatnie 4 tygodnie</h2>
+      <p class="note" data-draw="focusnote" data-source="status" data-field="balance" data-row="0">—</p>
+      <div class="chart short" data-draw="ch-focus" data-source="focus"></div>
+    </div>
+    <div>
+      <h2>Starty i mocne sprawdziany</h2>
+      <p class="note">Biegi co najmniej 4,5 km ze średnim tętnem 150 lub wyższym.</p>
+      <div class="tablewrap">
+        <table data-source="efforts" data-row-key="date" id="tabela-starty">
+          <thead><tr><th data-field="date">Data</th><th data-field="name">Bieg</th><th class="num" data-field="km">km</th><th class="num" data-field="time_s">Czas</th><th class="num" data-field="pace_s">Tempo</th><th class="num" data-field="hr">Śr. HR</th></tr></thead>
+          <tbody data-draw="efforts-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="ocena">
+    <h2>Ocena wytrenowania (grudzień 2026)</h2>
+    <p class="note">Moja ocena na podstawie wykresów powyżej.</p>
+    <div class="verdict" data-read lang="pl">
+      <div class="card">
+        <h3 class="ok">Mocne strony</h3>
+        <ul>
+          <li>Solidna baza tlenowa. Spokojne biegi robisz na niskim tętnie, a efektywność tlenowa wróciła do poziomu z zimy 2025/26.</li>
+          <li>Szybki powrót po przerwie: VO2max odbudowane prawie w całości w cztery miesiące.</li>
+          <li>Od sierpnia biegasz regularnie i objętość rośnie bez skoków. Obciążenie jest w optymalnym zakresie.</li>
+          <li>Masz doświadczenie startowe na 5 km, 10 km i półmaratonie.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="warn">Do poprawy</h3>
+        <ul>
+          <li>Wyniki z zawodów odstają od potencjału: prognoza Garmina na 5 km jest wyraźnie szybsza niż Twój rekord. Brakuje wytrzymałości szybkościowej i odwagi w tempie startowym.</li>
+          <li>Za mało bodźców beztlenowych. Garmin pokazuje, że przeważa wysoka intensywność tlenowa, a interwałów jest mało.</li>
+          <li>Przerwy kosztują. Spadek objętości od lutego i pauza maj–lipiec zabrały kilka punktów VO2max.</li>
+          <li>Tempo na interwałach siada w drugiej połowie treningu (trening z 4.12).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Werdykt</h3>
+        <ul>
+          <li>Jesteś zaawansowanym amatorem w fazie odbudowy. Tlenowo jesteś już blisko najlepszej formy, szybkościowo jeszcze nie.</li>
+          <li>Największy zapas jest w zamianie wydolności na wynik: interwały w tempie 5 km i równe rozłożenie sił na zawodach.</li>
+          <li>Wynik poniżej 19:00 na City Trail jest realny, jeśli przez najbliższe tygodnie utrzymasz regularność bez przerw.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <details id="definicje">
+    <summary>Skąd są dane i jak je liczę</summary>
+    <p>Wszystko pochodzi z Twojego konta Garmin Connect (Forerunner 255). Pierwszy bieg zapisany na koncie jest z 28 listopada 2025, więc wcześniejszych miesięcy 2025 nie ma na wykresach. Pomijam zapisy krótsze niż 1 km. Fokus obciążenia i status treningowy to wartości Garmina z 6 grudnia 2026. Efektywność tlenowa to prędkość w m/min podzielona przez średnie tętno, liczona tylko dla spokojnych biegów (tętno 118–135, tempo szybsze niż 7:00/km, co najmniej 5 km). Biegi po górkach (np. w sierpniu) zaniżają tempo przy tym samym tętnie.</p>
+  </details>
+</div>
+
+<script>
+window.HUD = (() => {
+  const M = ['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+  const pad = (n) => String(n).padStart(2, '0');
+  const mmss = (s) => { if (s == null || !isFinite(s)) return '—'; s = Math.round(s); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+  const hms = (s) => { if (s == null || !isFinite(s)) return '—'; s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}:${pad(m)}:${pad(x)}` : `${m}:${pad(x)}`; };
+  const num = (v, d = 1) => (v == null || !isFinite(v)) ? '—' : Number(v).toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const day = (s) => { if (!s) return '—'; const [y, m, d] = s.slice(0, 10).split('-'); return `${+d} ${M[+m - 1]} ${y}`; };
+  const mon = (s) => { const [y, m] = s.split('-'); return `${M[+m - 1]} ${y.slice(2)}`; };
+  const utc = (s) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +(s.slice(8, 10) || 1)));
+  const axisStyle = (g) => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); };
+
+  function frame(el, h, aria) {
+    el.replaceChildren();
+    const w = Math.max(260, el.clientWidth);
+    const svg = d3.select(el).append('svg').attr('width', w).attr('height', h).attr('role', 'img').attr('aria-label', aria);
+    const tip = d3.select(el).append('div').attr('class', 'hud-tip').style('display', 'none');
+    return { w, h, svg, tip };
+  }
+  function tipAt(el, tip, ev, lines) {
+    tip.style('display', null).selectAll('div').data(lines).join('div').text((d) => d);
+    const [mx, my] = d3.pointer(ev, el);
+    const tw = tip.node().offsetWidth, th = tip.node().offsetHeight;
+    let x = mx + 12; if (x + tw > el.clientWidth) x = mx - tw - 12; if (x < 0) x = 0;
+    let y = my - th - 10; if (y < 0) y = my + 14;
+    tip.style('left', `${x}px`).style('top', `${y}px`);
+  }
+  function status(el, ids) {
+    for (const id of ids) {
+      const s = dash.data(id).status;
+      if (s === 'ok') continue;
+      el.replaceChildren();
+      if (s === 'error' || s === 'missing') { const p = document.createElement('div'); p.className = 'msg'; p.textContent = 'Nie udało się wczytać danych do tego wykresu.'; el.append(p); }
+      return false;
+    }
+    return true;
+  }
+  function msg(el, text) { el.replaceChildren(); const p = document.createElement('div'); p.className = 'msg'; p.textContent = text; el.append(p); }
+
+  function bars(el, rows, o) {
+    const h = o.h || 240, f = frame(el, h, o.aria);
+    const m = { t: 18, r: 6, b: 24, l: 34 };
+    const xs = d3.scaleBand().domain(rows.map(o.x)).range([m.l, f.w - m.r]).padding(0.22);
+    const ys = d3.scaleLinear().domain([0, d3.max(rows, o.y) || 1]).nice().range([h - m.b, m.t]);
+    f.svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(ys).ticks(4).tickSize(-(f.w - m.l - m.r)).tickFormat((v) => num(v, 0))).call(axisStyle);
+    const room = Math.max(1, Math.floor((f.w - m.l - m.r) / (o.labelW || 46)));
+    const every = Math.ceil(rows.length / room);
+    f.svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(xs).tickSize(0).tickFormat((d, i) => (i % every ? '' : o.label(d)))).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)')).selectAll('text').attr('dy', '1.1em');
+    f.svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => xs(o.x(d))).attr('width', xs.bandwidth())
+      .attr('y', (d) => ys(o.y(d))).attr('height', (d) => ys(0) - ys(o.y(d))).attr('rx', 2)
+      .style('fill', (d) => (o.color ? o.color(d) : dash.colors[0]));
+    f.svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => xs(o.x(d)) - (xs.step() - xs.bandwidth()) / 2).attr('width', xs.step()).attr('y', m.t).attr('height', h - m.b - m.t).style('fill', 'transparent')
+      .on('pointermove', (ev, d) => tipAt(el, f.tip, ev, o.tip(d))).on('pointerleave', () => f.tip.style('display', 'none'));
+    if (o.val && xs.bandwidth() >= 20) {
+      f.svg.append('g').style('pointer-events', 'none').selectAll('text').data(rows.filter((d) => o.y(d) > 0)).join('text').attr('class', 'val')
+        .attr('x', (d) => xs(o.x(d)) + xs.bandwidth() / 2).attr('y', (d) => ys(o.y(d)) - 4).attr('text-anchor', 'middle').text((d) => o.val(o.y(d)));
+    }
+  }
+
+  function line(el, rows, o) {
+    const h = o.h || 240, f = frame(el, h, o.aria);
+    const m = { t: 16, r: 14, b: 24, l: o.left || 38 };
+    const ext = d3.extent(rows, o.x);
+    if (o.xpad) { ext[0] = new Date(+ext[0] - o.xpad); ext[1] = new Date(+ext[1] + o.xpad); }
+    const xs = d3.scaleUtc().domain(ext).range([m.l, f.w - m.r]);
+    const yv = rows.map(o.y).concat((o.refs || []).map((r) => r.y));
+    const ys = d3.scaleLinear().domain(o.yDomain || d3.extent(yv)).nice().range([h - m.b, m.t]);
+    if (o.invert) ys.range([m.t, h - m.b]);
+    f.svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(ys).ticks(4).tickSize(-(f.w - m.l - m.r)).tickFormat(o.yFmt || ((v) => num(v, 0)))).call(axisStyle);
+    const nt = Math.max(2, Math.floor((f.w - m.l - m.r) / 70));
+    f.svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(xs).ticks(nt).tickSize(0).tickFormat((d) => `${M[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`)).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)')).selectAll('text').attr('dy', '1.1em');
+    for (const r of o.refs || []) {
+      f.svg.append('line').attr('x1', m.l).attr('x2', f.w - m.r).attr('y1', ys(r.y)).attr('y2', ys(r.y)).style('stroke', r.color).style('stroke-width', 1.5).style('stroke-dasharray', r.dash ? '5 4' : null);
+    }
+    const segs = []; let cur = [];
+    rows.forEach((d, i) => { if (i && o.gapDays && (o.x(d) - o.x(rows[i - 1])) / 864e5 > o.gapDays) { segs.push(cur); cur = []; } cur.push(d); });
+    segs.push(cur);
+    const gen = d3.line().x((d) => xs(o.x(d))).y((d) => ys(o.y(d)));
+    f.svg.append('g').selectAll('path').data(segs).join('path').attr('d', gen).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2);
+    f.svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (d) => xs(o.x(d))).attr('cy', (d) => ys(o.y(d))).attr('r', o.r || 3).style('fill', dash.colors[0]);
+    if (o.labels) {
+      f.svg.append('g').style('pointer-events', 'none').selectAll('text').data(rows).join('text').attr('class', 'val')
+        .attr('x', (d) => xs(o.x(d))).attr('y', (d) => ys(o.y(d)) - 9).attr('text-anchor', 'middle').text((d) => o.labels(d));
+    }
+    const hover = f.svg.append('circle').attr('r', 5.5).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5).style('display', 'none');
+    f.svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', f.w - m.l - m.r).attr('height', h - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev); const t = xs.invert(px);
+        const d = d3.least(rows, (r) => Math.abs(o.x(r) - t));
+        hover.style('display', null).attr('cx', xs(o.x(d))).attr('cy', ys(o.y(d)));
+        tipAt(el, f.tip, ev, o.tip(d));
+      })
+      .on('pointerleave', () => { hover.style('display', 'none'); f.tip.style('display', 'none'); });
+  }
+
+  return { M, mmss, hms, num, day, mon, utc, bars, line, status, msg };
+})();
+</script>
+
+<script>
+dash.loader('runs', {
+  description: 'Z listy aktywności Garmina robi wiersze: jeden bieg = jeden wiersz. Pomija zapisy krótsze niż 1 km.',
+  fn: ({ answer }) => {
+    if (!answer || !Array.isArray(answer.activities)) throw new Error((answer && (answer.error || answer.message)) || 'Garmin nie zwrócił listy aktywności');
+    const rows = answer.activities
+      .filter((a) => (a.distance_meters || 0) >= 1000)
+      .map((a) => ({
+        date: String(a.start_time).slice(0, 10),
+        name: a.name,
+        km: Math.round(a.distance_meters / 10) / 100,
+        min: Math.round(a.duration_seconds / 6) / 10,
+        pace_s: Math.round(a.duration_seconds / (a.distance_meters / 1000)),
+        hr: a.avg_hr_bpm ?? null,
+        max_hr: a.max_hr_bpm ?? null,
+        gain_m: a.elevation_gain_meters ?? null,
+        event_type: a.event_type ?? null,
+      }))
+      .sort((a, b) => (a.date < b.date ? -1 : 1));
+    return { rows, columns: ['date', 'name', 'km', 'min', 'pace_s', 'hr', 'max_hr', 'gain_m', 'event_type'], truncated: answer.has_more === true };
+  },
+});
+
+for (const id of ['vo2_1', 'vo2_2', 'vo2_3', 'vo2_4', 'vo2_5']) {
+  dash.loader(id, {
+    description: 'Zostawia tylko dni, w których Garmin faktycznie przeliczył VO2max (bez dni przepisanych z poprzedniej wartości).',
+    fn: ({ answer }) => {
+      if (!answer || !Array.isArray(answer.trend)) throw new Error((answer && (answer.error || answer.message)) || 'Garmin nie zwrócił trendu VO2max');
+      return { rows: answer.trend.filter((t) => !t.carried_forward && t.vo2_max != null).map((t) => ({ date: t.date, vo2: t.vo2_max })), columns: ['date', 'vo2'] };
+    },
+  });
+}
+
+dash.loader('status', {
+  description: 'Spłaszcza status treningowy Garmina do jednego wiersza.',
+  fn: ({ answer }) => {
+    const a = answer;
+    if (!a || a.error) throw new Error((a && a.error) || 'Brak statusu treningowego');
+    return [{
+      date: a.date,
+      status: String(a.training_status_feedback || '').replace(/_\d+$/, ''),
+      vo2_max_precise: a.vo2_max_precise ?? null,
+      acute_load: a.acute_load ?? null,
+      chronic_load: a.chronic_load ?? null,
+      load_ratio: a.load_ratio ?? null,
+      acwr_status: a.acwr_status ?? null,
+      load_aerobic_low: a.monthly_load_aerobic_low == null ? null : Math.round(a.monthly_load_aerobic_low),
+      load_aerobic_high: a.monthly_load_aerobic_high == null ? null : Math.round(a.monthly_load_aerobic_high),
+      load_anaerobic: a.monthly_load_anaerobic == null ? null : Math.round(a.monthly_load_anaerobic),
+      balance: a.training_balance_feedback ?? null,
+    }];
+  },
+});
+
+dash.loader('pred', {
+  description: 'Zamienia prognozy Garmina na wiersze: dystans, czas, sekundy.',
+  fn: ({ answer }) => {
+    if (!answer || !answer.predictions) throw new Error((answer && answer.error) || 'Brak prognoz');
+    return Object.entries(answer.predictions).map(([k, v]) => ({ distance: k, time: v.time, seconds: v.time_seconds }));
+  },
+});
+
+dash.loader('pr', {
+  description: 'Rekordy osobiste Garmina jako wiersze.',
+  fn: ({ answer }) => {
+    const arr = Array.isArray(answer) ? answer : (answer && answer.records);
+    if (!Array.isArray(arr)) throw new Error((answer && answer.error) || 'Brak rekordów');
+    return arr.map((r) => ({ record: r.record_type, value: r.value, date: r.date ? String(r.date).slice(0, 10) : null }));
+  },
+});
+
+dash.calc('vo2', {
+  inputs: ['vo2_1', 'vo2_2', 'vo2_3', 'vo2_4', 'vo2_5'],
+  title: 'VO2max — wszystkie przeliczenia',
+  description: 'Pięć okresów po 90 dni połączonych w jedną serię, posortowaną po dacie.',
+  fn: (a, b, c, d, e) => {
+    const byDate = new Map();
+    for (const r of [...a, ...b, ...c, ...d, ...e]) byDate.set(r.date, +r.vo2);
+    return [...byDate.entries()].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([date, vo2]) => ({ date, vo2 }));
+  },
+});
+
+dash.calc('vo2_sum', {
+  inputs: ['vo2'],
+  title: 'VO2max — szczyt, dołek, teraz',
+  description: 'Najwyższa wartość, najniższa wartość po szczycie (dołek po przerwie) i ostatnie przeliczenie.',
+  fn: (vo2) => {
+    if (!vo2.length) return [];
+    const peak = vo2.reduce((p, r) => (r.vo2 > p.vo2 ? r : p));
+    const after = vo2.filter((r) => r.date > peak.date);
+    const low = after.length ? after.reduce((p, r) => (r.vo2 < p.vo2 ? r : p)) : peak;
+    const now = vo2[vo2.length - 1];
+    return [{ now: now.vo2, now_date: now.date, peak: peak.vo2, peak_date: peak.date, low: low.vo2, low_date: low.date, from_low: +(now.vo2 - low.vo2).toFixed(1), to_peak: +(peak.vo2 - now.vo2).toFixed(1) }];
+  },
+});
+
+dash.calc('months', {
+  inputs: ['runs'],
+  title: 'Miesiące',
+  description: 'Dla każdego miesiąca od pierwszego biegu: suma km, liczba biegów, najdłuższy bieg, średnie tempo i efektywność tlenowa spokojnych biegów (tętno 118–135, tempo < 7:00/km, ≥ 5 km). Miesiące bez biegów mają 0.',
+  fn: (runs) => {
+    if (!runs.length) return [];
+    const key = (d) => d.slice(0, 7);
+    const first = key(runs[0].date);
+    const last = new Date().toISOString().slice(0, 7);
+    const out = [];
+    let [y, m] = first.split('-').map(Number);
+    for (let guard = 0; guard < 120; guard++) {
+      const k = `${y}-${String(m).padStart(2, '0')}`;
+      const rs = runs.filter((r) => key(r.date) === k);
+      const km = d3.sum(rs, (r) => +r.km), min = d3.sum(rs, (r) => +r.min);
+      const easy = rs.filter((r) => +r.hr >= 118 && +r.hr <= 135 && +r.pace_s < 420 && +r.km >= 5);
+      out.push({
+        month: k, km: Math.round(km * 10) / 10, runs: rs.length,
+        longest: rs.length ? Math.round(d3.max(rs, (r) => +r.km) * 10) / 10 : 0,
+        pace_s: km ? Math.round((min * 60) / km) : null,
+        eff: easy.length ? Math.round(d3.mean(easy, (r) => 60000 / r.pace_s / r.hr) * 1000) / 1000 : null,
+        easy_runs: easy.length,
+      });
+      if (k >= last) break;
+      m++; if (m > 12) { m = 1; y++; }
+    }
+    return out;
+  },
+});
+
+dash.calc('weeks', {
+  inputs: ['runs'],
+  title: 'Tygodnie',
+  description: 'Suma km w każdym z ostatnich 16 tygodni (poniedziałek–niedziela), łącznie z bieżącym.',
+  fn: (runs) => {
+    const now = new Date();
+    const t = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const monday = t - ((new Date(t).getUTCDay() + 6) % 7) * 864e5;
+    const out = [];
+    for (let i = 15; i >= 0; i--) {
+      const s = monday - i * 7 * 864e5, e = s + 7 * 864e5;
+      const km = d3.sum(runs.filter((r) => { const x = Date.parse(r.date); return x >= s && x < e; }), (r) => +r.km);
+      out.push({ week: new Date(s).toISOString().slice(0, 10), km: Math.round(km * 10) / 10 });
+    }
+    return out;
+  },
+});
+
+dash.calc('k28', {
+  inputs: ['runs'],
+  title: 'Ostatnie 28 dni',
+  description: 'Suma km z ostatnich 28 dni (z dzisiejszym) i z 28 dni wcześniej, oraz zmiana w procentach.',
+  fn: (runs) => {
+    const now = new Date();
+    const t = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const sum = (a, b) => d3.sum(runs.filter((r) => { const x = Date.parse(r.date); return x > a && x <= b; }), (r) => +r.km);
+    const km28 = Math.round(sum(t - 28 * 864e5, t) * 10) / 10;
+    const prev28 = Math.round(sum(t - 56 * 864e5, t - 28 * 864e5) * 10) / 10;
+    return [{ km28, prev28, change_pct: prev28 ? Math.round(((km28 - prev28) / prev28) * 100) : null }];
+  },
+});
+
+dash.calc('totals', {
+  inputs: ['runs'],
+  title: 'Suma od początku zapisu',
+  description: 'Wszystkie biegi z Garmina od pierwszego zapisu: km, liczba biegów, data pierwszego biegu.',
+  fn: (runs) => (runs.length ? [{ km: Math.round(d3.sum(runs, (r) => +r.km)), runs: runs.length, first: runs[0].date }] : []),
+});
+
+dash.calc('efforts', {
+  inputs: ['runs'],
+  title: 'Starty i mocne sprawdziany',
+  description: 'Biegi co najmniej 4,5 km ze średnim tętnem 150 lub wyższym, od najnowszego.',
+  fn: (runs) => runs.filter((r) => +r.km >= 4.5 && +r.hr >= 150)
+    .map((r) => ({ date: r.date, name: r.name, km: r.km, time_s: Math.round(r.min * 60), pace_s: r.pace_s, hr: r.hr }))
+    .sort((a, b) => (a.date < b.date ? 1 : -1)),
+});
+
+dash.calc('fivek', {
+  inputs: ['efforts'],
+  title: 'Mocne biegi na ok. 5 km',
+  description: 'Starty i sprawdziany od 4,5 do 5,6 km; czas przeliczony na równe 5 km (tempo × 5).',
+  fn: (efforts) => efforts.filter((r) => +r.km >= 4.5 && +r.km <= 5.6)
+    .map((r) => ({ date: r.date, name: r.name, km: r.km, time5_s: Math.round(r.pace_s * 5), pace_s: r.pace_s }))
+    .sort((a, b) => (a.date < b.date ? -1 : 1)),
+});
+
+dash.calc('focus', {
+  inputs: ['status'],
+  title: 'Fokus obciążenia',
+  description: 'Obciążenie z ostatnich 4 tygodni wg Garmina w podziale na tlenowe niskie, tlenowe wysokie i beztlenowe.',
+  fn: (status) => {
+    const s = status[0]; if (!s) return [];
+    return [
+      { type: 'Tlenowe niskie', load: s.load_aerobic_low },
+      { type: 'Tlenowe wysokie', load: s.load_aerobic_high },
+      { type: 'Beztlenowe', load: s.load_anaerobic },
+    ];
+  },
+});
+</script>
+
+<script>
+(() => {
+  const H = window.HUD;
+  const one = (id) => { const d = dash.data(id); return d.status === 'ok' && d.data && d.data[0] ? d.data[0] : null; };
+  const txt = (name, id, f) => dash.draw(name, (el) => {
+    const st = dash.data(id).status;
+    const r = one(id);
+    if (st !== 'loading') el.classList.remove('dash-skeleton');
+    el.textContent = r ? f(r) : '—';
+  });
+
+  // Lede
+  txt('vo2now', 'vo2_sum', (r) => H.num(r.now));
+  txt('fromlow', 'vo2_sum', (r) => `${r.from_low >= 0 ? '+' : '−'}${H.num(Math.abs(r.from_low))} pkt`);
+  txt('lowdate', 'vo2_sum', (r) => H.day(r.low_date));
+  txt('peakdate', 'vo2_sum', (r) => H.day(r.peak_date));
+  txt('topeak', 'vo2_sum', (r) => (r.to_peak > 0 ? `${H.num(r.to_peak)} pkt` : '0 pkt — to Twój najlepszy wynik'));
+  txt('km28lede', 'k28', (r) => H.num(r.km28));
+
+  // Tiles
+  txt('t-vo2', 'vo2_sum', (r) => H.num(r.now));
+  txt('t-vo2peak', 'vo2_sum', (r) => `${H.num(r.peak)} (${H.day(r.peak_date)})`);
+  const ST = { PRODUCTIVE: 'Produktywny', MAINTAINING: 'Utrzymanie', RECOVERY: 'Regeneracja', UNPRODUCTIVE: 'Nieproduktywny', DETRAINING: 'Spadek formy', OVERREACHING: 'Przeciążenie', PEAKING: 'Szczyt formy', STRAINED: 'Przemęczenie', NO_STATUS: 'Brak statusu' };
+  dash.draw('t-status', (el) => {
+    const r = one('status'); const st = dash.data('status').status;
+    if (st !== 'loading') el.classList.remove('dash-skeleton');
+    el.textContent = r ? (ST[r.status] || r.status || '—') : '—';
+    el.classList.toggle('ok', !!r && ['PRODUCTIVE', 'PEAKING'].includes(r.status));
+    el.classList.toggle('bad', !!r && ['OVERREACHING', 'STRAINED', 'UNPRODUCTIVE', 'DETRAINING'].includes(r.status));
+  });
+  txt('t-acwr', 'status', (r) => H.num(r.load_ratio));
+  const AC = { OPTIMAL: '(optymalnie)', LOW: '(nisko)', HIGH: '(wysoko)', VERY_HIGH: '(bardzo wysoko)' };
+  txt('t-acwrlbl', 'status', (r) => AC[r.acwr_status] || '');
+  txt('t-km28', 'k28', (r) => H.num(r.km28));
+  dash.draw('t-km28chg', (el) => {
+    const r = one('k28');
+    el.textContent = r && r.change_pct != null ? `${r.change_pct > 0 ? '+' : r.change_pct < 0 ? '−' : ''}${Math.abs(r.change_pct)}%` : '—';
+    el.classList.toggle('ok', !!r && r.change_pct > 0 && r.change_pct <= 30);
+    el.classList.toggle('warn', !!r && (r.change_pct > 30 || r.change_pct < -20));
+  });
+  txt('t-km28prev', 'k28', (r) => H.num(r.prev28));
+  const pred = (name, dist) => dash.draw(name, (el) => {
+    const d = dash.data('pred'); if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+    const r = d.status === 'ok' ? d.data.find((x) => x.distance === dist) : null;
+    el.textContent = r ? r.time : '—';
+  });
+  pred('t-pred5', '5K'); pred('t-pred10', '10K'); pred('t-predhm', 'half_marathon');
+  const pr = (name, rec) => dash.draw(name, (el) => {
+    const d = dash.data('pr'); if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+    const r = d.status === 'ok' ? d.data.find((x) => x.record === rec) : null;
+    el.textContent = r ? r.value : '—';
+  });
+  pr('t-pr5', 'Fastest 5K'); pr('t-pr10', 'Fastest 10K'); pr('t-prhm', 'Fastest Half Marathon');
+  txt('t-total', 'totals', (r) => H.num(r.km, 0));
+  txt('t-totalruns', 'totals', (r) => String(r.runs));
+  txt('t-first', 'totals', (r) => H.day(r.first));
+
+  // VO2 chart
+  dash.draw('ch-vo2', (el) => {
+    if (!H.status(el, ['vo2'])) return;
+    const rows = dash.data('vo2').data.map((r) => ({ ...r, t: H.utc(r.date) }));
+    if (!rows.length) return H.msg(el, 'Brak przeliczeń VO2max w tym okresie.');
+    H.line(el, rows, {
+      x: (d) => d.t, y: (d) => d.vo2, gapDays: 40, xpad: 5 * 864e5,
+      yFmt: (v) => H.num(v, 0),
+      aria: 'Wykres VO2max w czasie od listopada 2025',
+      tip: (d) => [H.day(d.date), `VO2max ${H.num(d.vo2)}`],
+    });
+  });
+
+  // Monthly km
+  dash.draw('ch-months', (el) => {
+    if (!H.status(el, ['months'])) return;
+    const rows = dash.data('months').data;
+    if (!rows.length) return H.msg(el, 'Brak biegów.');
+    H.bars(el, rows, {
+      x: (d) => d.month, y: (d) => +d.km, label: (k) => H.mon(k), labelW: 44,
+      val: (v) => H.num(v, 0),
+      color: (d) => (d.km < 20 ? 'var(--cds-chart-muted)' : dash.colors[0]),
+      aria: 'Wykres słupkowy kilometrów w każdym miesiącu',
+      tip: (d) => [H.mon(d.month), `${H.num(d.km)} km · ${d.runs} biegów`, d.runs ? `najdłuższy ${H.num(d.longest)} km · śr. tempo ${H.mmss(d.pace_s)}/km` : 'bez biegów'],
+    });
+  });
+
+  // Weekly km
+  dash.draw('ch-weeks', (el) => {
+    if (!H.status(el, ['weeks'])) return;
+    const rows = dash.data('weeks').data;
+    H.bars(el, rows, {
+      x: (d) => d.week, y: (d) => +d.km, label: (k) => H.day(k).replace(/ \d{4}$/, ''), labelW: 52,
+      val: (v) => H.num(v, 0),
+      aria: 'Wykres słupkowy kilometrów w ostatnich 16 tygodniach',
+      tip: (d) => [`Tydzień od ${H.day(d.week)}`, `${H.num(d.km)} km`],
+    });
+  });
+
+  // Efficiency
+  dash.draw('ch-eff', (el) => {
+    if (!H.status(el, ['months'])) return;
+    const rows = dash.data('months').data.filter((d) => d.eff != null).map((d) => ({ ...d, t: H.utc(d.month) }));
+    if (rows.length < 2) return H.msg(el, 'Za mało spokojnych biegów, żeby narysować trend.');
+    H.line(el, rows, {
+      x: (d) => d.t, y: (d) => d.eff, gapDays: 70, r: 4, xpad: 12 * 864e5,
+      yFmt: (v) => H.num(v, 2), left: 40,
+      labels: (d) => H.num(d.eff, 2),
+      aria: 'Wykres efektywności tlenowej w spokojnych biegach, miesięcznie',
+      tip: (d) => [H.mon(d.month), `${H.num(d.eff, 2)} m/min na uderzenie`, `${d.easy_runs} spokojnych biegów`],
+    });
+  });
+
+  // 5 km progression
+  dash.draw('ch-5k', (el) => {
+    if (!H.status(el, ['fivek', 'pred'])) return;
+    const rows = dash.data('fivek').data.map((d) => ({ ...d, t: H.utc(d.date) }));
+    if (!rows.length) return H.msg(el, 'Brak mocnych biegów na 5 km.');
+    const p = dash.data('pred').data.find((x) => x.distance === '5K');
+    const GOAL = 1140;
+    const refs = [{ y: GOAL, color: 'var(--cds-chart-reference)' }];
+    if (p) refs.push({ y: +p.seconds, color: 'var(--cds-chart-muted)', dash: true });
+    const ys = rows.map((r) => r.time5_s).concat(refs.map((r) => r.y));
+    H.line(el, rows, {
+      x: (d) => d.t, y: (d) => d.time5_s, r: 4.5, xpad: 25 * 864e5, invert: false,
+      yDomain: [d3.min(ys) - 20, d3.max(ys) + 20],
+      yFmt: (v) => H.mmss(v), left: 42, refs,
+      labels: (d) => H.mmss(d.time5_s),
+      aria: 'Wykres czasów na 5 km w kolejnych startach na tle celu 19:00 i prognozy Garmina',
+      tip: (d) => [H.day(d.date), d.name, `${H.mmss(d.time5_s)} na 5 km (${H.mmss(d.pace_s)}/km)`],
+    });
+  });
+
+  // Load focus
+  const BAL = {
+    HIGH_AEROBIC_OVERAGE: 'Garmin: przewaga wysokiej intensywności tlenowej. Brakuje spokojnej bazy i krótkich, bardzo szybkich odcinków.',
+    AEROBIC_HIGH_SHORTAGE: 'Garmin: za mało wysokiej intensywności tlenowej.',
+    AEROBIC_LOW_SHORTAGE: 'Garmin: za mało spokojnego biegania.',
+    ANAEROBIC_SHORTAGE: 'Garmin: za mało treningu beztlenowego.',
+    BALANCED: 'Garmin: obciążenie zrównoważone.',
+  };
+  dash.draw('focusnote', (el) => { const r = one('status'); el.textContent = r ? (BAL[r.balance] || `Garmin: ${r.balance || 'brak oceny'}`) : '—'; });
+  dash.draw('ch-focus', (el) => {
+    if (!H.status(el, ['focus'])) return;
+    const rows = dash.data('focus').data.filter((d) => d.load != null);
+    if (!rows.length) return H.msg(el, 'Brak danych o obciążeniu.');
+    el.replaceChildren();
+    const w = Math.max(260, el.clientWidth), rowH = 34, h = rows.length * rowH + 8, lw = 118;
+    const svg = d3.select(el).append('svg').attr('width', w).attr('height', h).attr('role', 'img').attr('aria-label', 'Obciążenie z ostatnich 4 tygodni w podziale na rodzaj wysiłku');
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.load) * 1.15]).range([lw, w - 6]);
+    const col = ['var(--cds-chart-muted)', dash.colors[0], dash.colors[1] || dash.colors[0]];
+    const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * rowH + 4})`);
+    g.append('text').attr('x', 0).attr('y', rowH / 2).attr('dy', '0.35em').text((d) => d.type);
+    g.append('rect').attr('x', lw).attr('y', 6).attr('height', rowH - 14).attr('rx', 2).attr('width', (d) => x(d.load) - lw).style('fill', (d, i) => col[i]);
+    g.append('text').attr('class', 'val').attr('x', (d) => x(d.load) + 5).attr('y', rowH / 2).attr('dy', '0.35em').text((d) => H.num(d.load, 0));
+  });
+
+  // Efforts table
+  dash.draw('efforts-body', (tb) => {
+    const d = dash.data('efforts');
+    tb.replaceChildren();
+    if (d.status !== 'ok') {
+      if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.textContent = 'Nie udało się wczytać biegów.'; }
+      return;
+    }
+    for (const r of d.data) {
+      const tr = tb.insertRow();
+      tr.dataset.key = r.date;
+      const cells = [H.day(r.date), r.name, H.num(r.km, 2), H.hms(r.time_s), `${H.mmss(r.pace_s)}/km`, r.hr == null ? '—' : String(r.hr)];
+      cells.forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i >= 2) td.className = 'num'; });
+    }
+  });
+})();
+</script>
