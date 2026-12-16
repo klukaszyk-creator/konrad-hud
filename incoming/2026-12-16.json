@@ -1,0 +1,10 @@
+{"date":"2026-12-16",
+ "runs":[{"date":"2026-12-15","name":"Regeneracja spokojnie","km":9.194,"sec":2890.7,"hr":120,"maxhr":156,"gain":117,"aero":2.7,"anaero":0.0,"label":"AEROBIC_BASE","load":53,"cad":151,"gct":299.1,"vo":10.17,"stride":125.8}],
+ "vo2":[{"date":"2026-12-13","v":56.8}],
+ "race":{"5K":1137,"10K":2438,"HM":5501,"M":12179},
+ "lt":{"date":"2026-12-15","pace":250,"hr":166},
+ "load":[{"date":"2026-12-15","atl":401,"ctl":282,"acwr":1.4,"s":"STRAINED"},{"date":"2026-12-16","atl":343,"ctl":273,"acwr":1.2,"s":"STRAINED"}],
+ "status":{"label":"STRAINED","acute":343,"chronic":273,"ratio":1.2,"load_low":436.06,"load_high":443.22,"load_anaer":176.25,"balance_key":"BALANCED"},
+ "hrv":[{"date":"2026-12-14","v":84,"w":106,"s":"LOW"},{"date":"2026-12-15","v":88,"w":103,"s":"LOW"},{"date":"2026-12-16","v":94,"w":99,"s":"LOW"}],
+ "bb":[{"date":"2026-12-14","charged":53,"drained":39,"sleep":36},{"date":"2026-12-15","charged":48,"drained":38,"sleep":24},{"date":"2026-12-16","charged":28,"drained":26,"sleep":25}],
+ "rhr":[{"date":"2026-12-15","v":36},{"date":"2026-12-16","v":36}]}
