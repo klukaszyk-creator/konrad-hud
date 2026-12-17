@@ -1,0 +1,10 @@
+{"date":"2026-12-17",
+ "runs":[{"date":"2026-12-17","name":"Poznań - CT A2 3x2 km @4:00","km":11.859,"sec":3493.1,"hr":145,"maxhr":185,"gain":175,"aero":4.1,"anaero":2.3,"label":"VO2MAX","load":181,"cad":149,"gct":279.0,"vo":9.94,"stride":133.4}],
+ "vo2":[{"date":"2026-12-17","v":56.4}],
+ "race":{"5K":1137,"10K":2439,"HM":5504,"M":12186},
+ "lt":{"date":"2026-12-15","pace":250,"hr":166},
+ "load":[{"date":"2026-12-15","atl":401,"ctl":282,"acwr":1.4,"s":"STRAINED"},{"date":"2026-12-16","atl":343,"ctl":273,"acwr":1.2,"s":"STRAINED"},{"date":"2026-12-17","atl":522,"ctl":308,"acwr":1.6,"s":"STRAINED"}],
+ "status":{"label":"STRAINED","acute":522,"chronic":308,"ratio":1.6,"load_low":436.06,"load_high":591.97,"load_anaer":208.92,"balance_key":"HIGH_AEROBIC_OVERAGE"},
+ "hrv":[{"date":"2026-12-15","v":88,"w":103,"s":"LOW"},{"date":"2026-12-16","v":94,"w":99,"s":"LOW"},{"date":"2026-12-17","v":90,"w":96,"s":"LOW"}],
+ "bb":[{"date":"2026-12-15","charged":48,"drained":38,"sleep":24},{"date":"2026-12-16","charged":34,"drained":46,"sleep":25},{"date":"2026-12-17","charged":43,"drained":60,"sleep":36}],
+ "rhr":[{"date":"2026-12-16","v":36},{"date":"2026-12-17","v":38}]}
