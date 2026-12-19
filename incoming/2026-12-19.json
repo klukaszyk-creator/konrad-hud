@@ -1,0 +1,10 @@
+{"date":"2026-12-19",
+ "runs":[],
+ "vo2":[],
+ "race":{"5K":1141,"10K":2446,"HM":5515,"M":12217},
+ "lt":{"date":"2026-12-15","pace":250,"hr":166},
+ "load":[{"date":"2026-12-16","atl":343,"ctl":273,"acwr":1.2,"s":"STRAINED"},{"date":"2026-12-17","atl":522,"ctl":308,"acwr":1.6,"s":"STRAINED"},{"date":"2026-12-18","atl":447,"ctl":302,"acwr":1.4,"s":"STRAINED"},{"date":"2026-12-19","atl":371,"ctl":298,"acwr":1.2,"s":"STRAINED"}],
+ "status":{"label":"STRAINED","acute":371,"chronic":298,"ratio":1.2,"load_low":436.06,"load_high":591.97,"load_anaer":208.92,"balance_key":"HIGH_AEROBIC_OVERAGE"},
+ "hrv":[{"date":"2026-12-17","v":90,"w":96,"s":"LOW"},{"date":"2026-12-18","v":114,"w":95,"s":"LOW"},{"date":"2026-12-19","v":107,"w":96,"s":"LOW"}],
+ "bb":[{"date":"2026-12-17","charged":43,"drained":62,"sleep":36},{"date":"2026-12-18","charged":79,"drained":54,"sleep":70},{"date":"2026-12-19","charged":50,"drained":54,"sleep":49}],
+ "rhr":[{"date":"2026-12-18","v":36},{"date":"2026-12-19","v":36}]}
