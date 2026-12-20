@@ -1,0 +1,10 @@
+{"date":"2026-12-20",
+ "runs":[{"date":"2026-12-20","name":"Kościan (Gmina) - SUB19 20.12 14km+6x1' @3:45","km":14.061,"sec":4226.2,"hr":137,"maxhr":164,"gain":158,"aero":3.5,"anaero":1.7,"label":"AEROBIC_BASE","load":129,"cad":156,"gct":286.1,"vo":10.07,"stride":128.0}],
+ "vo2":[{"date":"2026-12-20","v":56.5}],
+ "race":{"5K":1139,"10K":2435,"HM":5497,"M":12192},
+ "lt":{"date":"2026-12-15","pace":250,"hr":166},
+ "load":[{"date":"2026-12-17","atl":522,"ctl":308,"acwr":1.6,"s":"STRAINED"},{"date":"2026-12-18","atl":447,"ctl":302,"acwr":1.4,"s":"STRAINED"},{"date":"2026-12-19","atl":371,"ctl":298,"acwr":1.2,"s":"STRAINED"},{"date":"2026-12-20","atl":460,"ctl":323,"acwr":1.4,"s":"STRAINED"}],
+ "status":{"label":"STRAINED","acute":460,"chronic":323,"ratio":1.4,"load_low":528.674,"load_high":489.96536,"load_anaer":227.02737,"balance_key":"LOW_AEROBIC_OVERAGE"},
+ "hrv":[{"date":"2026-12-18","v":114,"w":95,"s":"LOW"},{"date":"2026-12-19","v":107,"w":96,"s":"LOW"},{"date":"2026-12-20","v":104,"w":97,"s":"LOW"}],
+ "bb":[{"date":"2026-12-18","charged":79,"drained":54,"sleep":70},{"date":"2026-12-19","charged":52,"drained":59,"sleep":49},{"date":"2026-12-20","charged":49,"drained":72,"sleep":43}],
+ "rhr":[{"date":"2026-12-19","v":36},{"date":"2026-12-20","v":36}]}
