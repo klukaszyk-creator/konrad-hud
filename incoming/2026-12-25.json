@@ -1,0 +1,10 @@
+{"date":"2026-12-25",
+ "runs":[{"date":"2026-12-24","name":"Kościan (Gmina) - SUB19 24.12 6km+4x100","km":7.075,"sec":2184.6,"hr":128,"maxhr":162,"gain":74,"aero":2.7,"anaero":0.4,"label":"AEROBIC_BASE","load":59,"cad":155,"gct":288.9,"vo":9.92,"stride":124.0}],
+ "vo2":[{"date":"2026-12-22","v":56.4},{"date":"2026-12-24","v":56.5}],
+ "race":{"5K":1141,"10K":2438,"HM":5499,"M":12200},
+ "lt":{"date":"2026-12-15","pace":250,"hr":166},
+ "load":[{"date":"2026-12-22","atl":486,"ctl":348,"acwr":1.3,"s":"STRAINED"},{"date":"2026-12-23","atl":391,"ctl":343,"acwr":1.1,"s":"STRAINED"},{"date":"2026-12-24","atl":401,"ctl":349,"acwr":1.1,"s":"UNPRODUCTIVE"},{"date":"2026-12-25","atl":329,"ctl":341,"acwr":0.9,"s":"UNPRODUCTIVE"}],
+ "status":{"label":"UNPRODUCTIVE","acute":329,"chronic":341,"ratio":0.9,"load_low":445.06763,"load_high":591.26636,"load_anaer":274.69885,"balance_key":"ON_TARGET"},
+ "hrv":[{"date":"2026-12-23","v":106,"w":109,"s":"UNBALANCED"},{"date":"2026-12-24","v":126,"w":114,"s":"BALANCED"},{"date":"2026-12-25","v":128,"w":116,"s":"BALANCED"}],
+ "bb":[{"date":"2026-12-23","charged":58,"drained":52,"sleep":58},{"date":"2026-12-24","charged":72,"drained":72,"sleep":71},{"date":"2026-12-25","charged":69,"drained":34,"sleep":68}],
+ "rhr":[{"date":"2026-12-24","v":35},{"date":"2026-12-25","v":38}]}
