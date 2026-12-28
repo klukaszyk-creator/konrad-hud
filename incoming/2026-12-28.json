@@ -1,0 +1,10 @@
+{"date":"2026-12-28",
+ "runs":[{"date":"2026-12-27","name":"Poznań Bieganie","km":5.422,"sec":1270.5,"hr":159,"maxhr":187,"gain":41,"aero":3.5,"anaero":1.7,"label":"VO2MAX","load":129,"cad":162,"gct":251.7,"vo":10.81,"stride":157.5}],
+ "vo2":[{"date":"2026-12-27","v":57.0}],
+ "race":{"5K":1136,"10K":2395,"HM":5407,"M":12021},
+ "lt":{"date":"2026-12-15","pace":250,"hr":166},
+ "load":[{"date":"2026-12-25","atl":329,"ctl":341,"acwr":0.9,"s":"UNPRODUCTIVE"},{"date":"2026-12-26","atl":265,"ctl":333,"acwr":0.7,"s":"UNPRODUCTIVE"},{"date":"2026-12-27","atl":363,"ctl":354,"acwr":1.0,"s":"MAINTAINING"},{"date":"2026-12-28","atl":342,"ctl":351,"acwr":0.9,"s":"MAINTAINING"}],
+ "status":{"label":"MAINTAINING","acute":342,"chronic":351,"ratio":0.9,"load_low":378.24622,"load_high":702.1923,"load_anaer":308.20886,"balance_key":"HIGH_AEROBIC_OVERAGE"},
+ "hrv":[{"date":"2026-12-26","v":115,"w":117,"s":"BALANCED"},{"date":"2026-12-27","v":129,"w":121,"s":"BALANCED"},{"date":"2026-12-28","v":125,"w":122,"s":"BALANCED"}],
+ "bb":[{"date":"2026-12-26","charged":53,"drained":62,"sleep":47},{"date":"2026-12-27","charged":61,"drained":63,"sleep":57},{"date":"2026-12-28","charged":56,"drained":53,"sleep":51}],
+ "rhr":[{"date":"2026-12-27","v":38},{"date":"2026-12-28","v":35}]}
