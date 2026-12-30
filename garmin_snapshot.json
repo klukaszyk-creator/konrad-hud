@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "athlete": "Konrad",
  "goal": {
   "name": "City Trail Poznań",
@@ -10,8 +10,8 @@
  "garmin_predictions": {
   "5K": 1137,
   "10K": 2396,
-  "HM": 5410,
-  "M": 12027
+  "HM": 5412,
+  "M": 12034
  },
  "prediction_history": [
   {
@@ -115,6 +115,12 @@
    "5K": 1137,
    "10K": 2396,
    "HM": 5410
+  },
+  {
+   "date": "2026-12-30",
+   "5K": 1137,
+   "10K": 2396,
+   "HM": 5412
   }
  ],
  "records": {
@@ -127,15 +133,15 @@
  },
  "status": {
   "label": "Utrzymanie",
-  "acute": 279,
-  "chronic": 342,
-  "ratio": 0.8,
-  "acwr": "optymalnie",
+  "acute": 215,
+  "chronic": 333,
+  "ratio": 0.6,
+  "acwr": "nisko",
   "load_low": 378,
   "load_high": 605,
   "load_anaer": 308,
   "balance": "Przewaga wysokiej intensywności tlenowej. Brakuje spokojnej bazy.",
-  "date": "2026-12-29"
+  "date": "2026-12-30"
  },
  "efforts_override": {
   "2026-11-22": "City Trail Poznań 5 km",

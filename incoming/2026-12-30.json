@@ -1,0 +1,10 @@
+{"date":"2026-12-30",
+ "runs":[],
+ "vo2":[{"date":"2026-12-27","v":57.0}],
+ "race":{"5K":1137,"10K":2396,"HM":5412,"M":12034},
+ "lt":{"date":"2026-12-15","pace":250,"hr":166},
+ "load":[{"date":"2026-12-27","atl":363,"ctl":354,"acwr":1.0,"s":"MAINTAINING"},{"date":"2026-12-28","atl":342,"ctl":351,"acwr":0.9,"s":"MAINTAINING"},{"date":"2026-12-29","atl":279,"ctl":342,"acwr":0.8,"s":"MAINTAINING"},{"date":"2026-12-30","atl":215,"ctl":333,"acwr":0.6,"s":"MAINTAINING"}],
+ "status":{"label":"MAINTAINING","acute":215,"chronic":333,"ratio":0.6,"load_low":378.24622,"load_high":605.29486,"load_anaer":308.20886,"balance_key":"ON_TARGET"},
+ "hrv":[{"date":"2026-12-28","v":125,"w":122,"s":"BALANCED"},{"date":"2026-12-29","v":125,"w":122,"s":"BALANCED"},{"date":"2026-12-30","v":112,"w":123,"s":"BALANCED"}],
+ "bb":[{"date":"2026-12-28","charged":70,"drained":65,"sleep":51},{"date":"2026-12-29","charged":59,"drained":67,"sleep":70},{"date":"2026-12-30","charged":51,"drained":64,"sleep":49}],
+ "rhr":[{"date":"2026-12-29","v":36},{"date":"2026-12-30","v":37}]}
